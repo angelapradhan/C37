@@ -30,10 +30,8 @@ class AddProductActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             C37Theme {
-                // The Activity hosts the Composable Screen
                 Scaffold { padding ->
                     Box(modifier = Modifier.padding(padding)) {
-                        // Pass a lambda that calls finish() to close the screen on success
                         AddProductScreen(onProductAdded = {
                             finish()
                         })
@@ -44,17 +42,13 @@ class AddProductActivity : ComponentActivity() {
     }
 }
 
-// =========================================================================
-// 2. COMPOSABLE SCREEN (UI and Logic)
-// =========================================================================
 @Composable
 fun AddProductScreen(onProductAdded: () -> Unit) {
 
     val context = LocalContext.current
-    // Initialize the ViewModel
+
     val productViewModel = remember { ProductViewModel(ProductRepoImpl()) }
 
-    // State variables for form inputs
     var name by remember { mutableStateOf("") }
     var priceText by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -75,7 +69,7 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
             modifier = Modifier.padding(bottom = 20.dp)
         )
 
-        // --- Name Input ---
+
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -84,7 +78,7 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(10.dp))
 
-        // --- Price Input ---
+
         OutlinedTextField(
             value = priceText,
             onValueChange = { data ->
@@ -96,7 +90,7 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(10.dp))
 
-        // --- Description Input ---
+
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
@@ -107,7 +101,7 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(10.dp))
 
-        // --- Category ID Input ---
+
         OutlinedTextField(
             value = categoryId,
             onValueChange = { categoryId = it },
@@ -117,10 +111,10 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(30.dp))
 
-        // --- Add Product Button ---
+
         Button(
             onClick = {
-                // Input Validation
+
                 if (name.isBlank() || priceText.isBlank() || description.isBlank() || categoryId.isBlank()) {
                     Toast.makeText(context, "Please fill all fields.", Toast.LENGTH_SHORT).show()
                     return@Button
@@ -134,7 +128,6 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
 
                 isLoading = true
 
-                // 1. Create the ProductModel
                 val newProduct = ProductModel(
                     name = name,
                     price = price,
@@ -142,18 +135,17 @@ fun AddProductScreen(onProductAdded: () -> Unit) {
                     categoryId = categoryId
                 )
 
-                // 2. Call the ViewModel function to add the product
                 productViewModel.addProduct(newProduct) { success, message ->
                     isLoading = false
                     if (success) {
                         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                        onProductAdded() // Success: calls finish() on the hosting activity
+                        onProductAdded()
                     } else {
                         Toast.makeText(context, "Failed to add product: $message", Toast.LENGTH_LONG).show()
                     }
                 }
             },
-            enabled = !isLoading, // Disable button while loading
+            enabled = !isLoading,
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {

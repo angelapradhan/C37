@@ -1,5 +1,6 @@
 package com.example.c37.view
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.Image
@@ -16,109 +17,248 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.c37.R
+import com.example.c37.repository.ProductRepoImpl
+import com.example.c37.viewmodel.ProductViewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.c37.model.ProductModel
+import com.example.c37.ui.theme.Blue
+import com.example.c37.ui.theme.PurpleGrey80
+
+
 
 @Composable
 fun HomeScreen(){
-    var data = listOf(
-        R.drawable.gmail,
-        R.drawable.face,
-        R.drawable.profile,
-        R.drawable.lana,
-        R.drawable.playlist3,
-        R.drawable.marvin
-    )
-    var dataName = listOf(
-        "Gmail",
-        "Facebook",
-        "Cat",
-        "Hamster",
-        "goldfish",
-        "dog"
-    )
+    val context = LocalContext.current
+
+    val productViewModel = remember { ProductViewModel(ProductRepoImpl()) }
+
+
+    var pname by remember { mutableStateOf("") }
+    var pPrice by remember { mutableStateOf("") }
+    var pDesc by remember { mutableStateOf("") }
+
+    val loading = productViewModel.loading.observeAsState(initial = false)
+    val products = productViewModel.products.observeAsState(initial = null)
+
+    LaunchedEffect(products.value) {
+        productViewModel.getAllProduct()
+
+
+        products.value?.let {
+            pname = it.name
+            pDesc = it.description
+            pPrice = it.price.toString()
+        }
+    }
+
+
+    val allProducts = productViewModel.allProducts
+        .observeAsState(initial = emptyList())
+
+    var showDialog by remember { mutableStateOf(false) }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Yellow),
-
-        ) {
+    ) {
         item {
-            Text("Welcome, Good morning ")
+            if(showDialog){
+                AlertDialog(
+                    onDismissRequest = {
+                        showDialog = false
+                    },
+                    confirmButton = {
+                        TextButton (onClick = {
+                            var model = ProductModel(
+                                products.value!!.productId,
+                                pname,
+                                pPrice.toDouble(),
+                                pDesc,
+                                ""
 
+                            )
+                            productViewModel.updateProduct(model){
+                                    success,message->
+                                if(success){
+                                    showDialog = false
+                                    Toast.makeText(context,
+                                        message,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }else{
+                                    Toast.makeText(context,
+                                        message,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        }) {
+                            Text("Update")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showDialog = false
+                        }) {
+                            Text("Cancel")
+                        }
+                    },
+                    title = {
+                        Text("Update Product")
+                    },
+                    text = {
+                        Column {
+                            OutlinedTextField(
+                                value = pname,
+                                onValueChange = { data ->
+                                    pname = data
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email
+                                ),
+                                placeholder = {
+                                    Text("Product name")
+                                },
+                                colors = TextFieldDefaults.colors(
+                                    unfocusedContainerColor = PurpleGrey80,
+                                    focusedContainerColor = PurpleGrey80,
+                                    focusedIndicatorColor = Blue,
+                                    unfocusedIndicatorColor = Color.Transparent
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 15.dp),
+                                shape = RoundedCornerShape(15.dp)
+                            )
+
+
+                            Spacer(modifier = Modifier.height(20.dp))
+                            OutlinedTextField(
+                                value = pPrice,
+                                onValueChange = { data ->
+                                    pPrice = data
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email
+                                ),
+                                placeholder = {
+                                    Text("Product price")
+                                },
+                                colors = TextFieldDefaults.colors(
+                                    unfocusedContainerColor = PurpleGrey80,
+                                    focusedContainerColor = PurpleGrey80,
+                                    focusedIndicatorColor = Blue,
+                                    unfocusedIndicatorColor = Color.Transparent
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 15.dp),
+                                shape = RoundedCornerShape(15.dp)
+                            )
+
+
+                            Spacer(modifier = Modifier.height(20.dp))
+                            OutlinedTextField(
+                                value = pDesc,
+                                onValueChange = { data ->
+                                    pDesc = data
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email
+                                ),
+                                placeholder = {
+                                    Text("Product desc")
+                                },
+                                colors = TextFieldDefaults.colors(
+                                    unfocusedContainerColor = PurpleGrey80,
+                                    focusedContainerColor = PurpleGrey80,
+                                    focusedIndicatorColor = Blue,
+                                    unfocusedIndicatorColor = Color.Transparent
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 15.dp),
+                                shape = RoundedCornerShape(15.dp)
+                            )
+
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                        }
+                    }
+                )
+            }
         }
+        if(loading.value){
+            item {
+                CircularProgressIndicator()
+            }
+        }else{
+            items(allProducts.value!!.size){index->
+                var data = allProducts.value!![index]
 
-        item {
-            LazyRow {
-                items(data.size){index->
-                    Column {
-                        Image(
-                            painter = painterResource(data[index]),
-                            contentDescription = null,
-                            modifier = Modifier.size(70.dp).padding(end = 10.dp)
-                        )
-                        Text(dataName[index])
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)
+                ){
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(data.name)
+                        Text(data.price.toString())
+                        Text(data.description)
+                        IconButton(onClick = {
+                            showDialog = true
+                            productViewModel.getProductById(data.productId)
+                        }) {
+                            Icon(Icons.Default.Edit,contentDescription = null)
+                        }
+                        IconButton(onClick = {
+                            productViewModel.deleteProduct(data.productId){
+                                    success,message->
+                                if(success){
+                                    Toast.makeText(context,
+                                        message,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }else{
+                                    Toast.makeText(context,
+                                        message,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        }) {
+                            Icon(Icons.Default.Delete,contentDescription = null)
+                        }
                     }
                 }
             }
         }
-
-        item{
-            Spacer(modifier = Modifier.height(15.dp))
-            Image(
-                painter = painterResource(R.drawable.playlist3),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(100.dp).padding(end = 10.dp)
-            )
-        }
-
-        item {
-            LazyRow {
-                items(data.size){index->
-                    Image(
-                        painter = painterResource(data[index]),
-                        contentDescription = null,
-                        modifier = Modifier.size(70.dp).padding(end = 10.dp)
-                    )
-                }
-            }
-        }
-        items(data.size){index->
-            Image(
-                painter = painterResource(data[index]),
-                contentDescription = null,
-                modifier = Modifier.size(70.dp).padding(end = 10.dp)
-            )
-        }
-
-        item {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier
-                    .height(500.dp)
-                    .fillMaxWidth()
-            ) {
-                items(data.size){index->
-                    Image(
-                        painter = painterResource(data[index]),
-                        contentDescription = null,
-                        modifier = Modifier.size(70.dp).padding(end = 10.dp)
-                    )
-                }
-            }
-        }
-
-
-
-
 
     }
 }

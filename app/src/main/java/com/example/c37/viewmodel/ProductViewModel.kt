@@ -1,5 +1,6 @@
 package com.example.c37.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.c37.model.ProductModel
@@ -14,8 +15,13 @@ class ProductViewModel(val repo: ProductRepo) : ViewModel() {
         repo.updateProduct(model,callback)
     }
 
-    fun deleteProduct(productId: String, callback: (Boolean, String) -> Unit) {
-        repo.deleteProduct(productId,callback)
+    fun deleteProduct(id: String, callback: (Boolean, String) -> Unit) {
+        repo.deleteProduct(id) { success, message ->
+            if (success) {
+                _allProducts.value = _allProducts.value?.filterNot { it.productId == id }
+            }
+            callback(success, message)
+        }
     }
 
     private val _products = MutableLiveData<ProductModel?>()
@@ -24,10 +30,15 @@ class ProductViewModel(val repo: ProductRepo) : ViewModel() {
     private val _allProducts = MutableLiveData<List<ProductModel>?>()
     val allProducts : MutableLiveData<List<ProductModel>?> get() = _allProducts
 
+    private val _loading = MutableLiveData<Boolean>()
+    val loading : MutableLiveData<Boolean> get() = _loading
+
     fun getAllProduct() {
+        _loading.postValue(true)
         repo.getAllProduct {
                 sucess,message,data->
             if(sucess){
+                _loading.postValue(false)
                 _allProducts.postValue(data)
             }
         }
@@ -37,6 +48,7 @@ class ProductViewModel(val repo: ProductRepo) : ViewModel() {
         repo.getProductById(productId) {
                 sucess,message,data->
             if(sucess){
+                Log.d("checkpoint",data!!.productId)
                 _products.postValue(data)
             }
         }

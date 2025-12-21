@@ -9,8 +9,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -78,6 +81,17 @@ fun DashboardBody() {
         )
 
     Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                val  intent = Intent(context, AddProductActivity::class.java)
+                context.startActivity(intent)
+            }) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = null
+                )
+            }
+        },
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -99,19 +113,19 @@ fun DashboardBody() {
                 },
 
                 actions = {
-                    // *** FIX: ADD PRODUCT BUTTON - LAUNCHES AddProductActivity ***
+
                     IconButton(onClick = {
                         val intent = Intent(context, AddProductActivity::class.java)
                         context.startActivity(intent)
                     }) {
-                        // Assuming R.drawable.baseline_add_24 exists
+
                         Icon(
                             painter = painterResource(R.drawable.baseline_add_24),
                             contentDescription = "Add Product"
                         )
                     }
 
-                    // Keeping one placeholder more button
+
                     IconButton(onClick = {
                         // TODO: Implement other action here
                     }) {
@@ -151,7 +165,7 @@ fun DashboardBody() {
                 .padding(padding)
         ) {
             when(selectedIndex){
-                // Assuming HomeScreen(), SearchScreen(), etc., are defined in separate files
+
                 0-> HomeScreen()
                 1-> SearchScreen()
                 2-> NotificationScreen()
